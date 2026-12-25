@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import "@keeway/js/element"; // registers <keeway-button>
+import type { SentAmount } from "@keeway/js";
 import { confirmOrder, startCheckout, type Product } from "./api";
 
 const props = defineProps<{ product: Product }>();
@@ -15,17 +16,18 @@ async function createSession() {
   return checkout.sessionId;
 }
 
-const paid = () => confirmOrder(reference).then(say, (err: Error) => say(err.message));
+function sent(amount: SentAmount) {
+  // Less or more cancels the order, so only "exact" is worth a check.
+  if (amount !== "exact") return say(`You sent ${amount} than the order. All of the money goes back by itself.`);
+  confirmOrder(reference).then(say, (err: Error) => say(err.message));
+}
 </script>
 
 <template>
-  <!-- After a failed payment the checkout stays open, so the customer can pay again. -->
   <keeway-button
     :createSession.prop="createSession"
-    @keeway-success="paid"
-    @keeway-payment-failed="say(`Payment failed (${$event.detail.reason}). The money goes back by itself.`)"
-    @keeway-cancel="say('You closed the checkout. Nothing was paid.')"
-    @keeway-expired="say('The checkout ran out of time. Please try again.')"
+    @keeway-sent="sent($event.detail.amount)"
+    @keeway-failed="say($event.detail.reason === 'cancelled' ? 'You cancelled. Nothing was paid.' : 'Time ran out. Please try again.')"
     @keeway-error="say(`Something went wrong: ${$event.detail.message}`)"
   />
 </template>

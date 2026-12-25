@@ -32,11 +32,12 @@ document.addEventListener("alpine:init", () => {
           reference = checkout.reference;
           return checkout.sessionId;
         },
-        onSuccess: () => this.confirm(reference),
-        // The checkout stays open, so the customer can pay again.
-        onPaymentFailed: ({ reason }) => (this.message = `Payment failed (${reason}). The money goes back by itself.`),
-        onCancel: () => (this.message = "You closed the checkout. Nothing was paid."),
-        onExpired: () => (this.message = "The checkout ran out of time. Please try again."),
+        onSent: ({ amount }) => {
+          // Less or more cancels the order, so only "exact" is worth a check.
+          if (amount !== "exact") return void (this.message = `You sent ${amount} than the order. All of the money goes back by itself.`);
+          this.confirm(reference);
+        },
+        onFailed: ({ reason }) => (this.message = reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again."),
         onError: (err) => (this.message = `Something went wrong: ${err.message}`),
       });
     },

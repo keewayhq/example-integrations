@@ -5,7 +5,7 @@
     "": {
       "name": "keeway-bun",
       "dependencies": {
-        "@keeway/js": "^0.3.0",
+        "@keeway/js": "^0.4.0",
       },
       "devDependencies": {
         "@types/bun": "^1.5.0",
@@ -13,7 +13,7 @@
     },
   },
   "packages": {
-    "@keeway/js": ["@keeway/js@0.3.0", "", { "peerDependencies": { "react": ">=18" }, "optionalPeers": ["react"] }, "sha512-kJ36/E9eCkPLpwAnPYdYMGQHBK93oXDP2mD/DDOovApqbMGT7oWxc5TqUSQhjZ0VL5vLw3ojZn6RShYrwaqsCg=="],
+    "@keeway/js": ["@keeway/js@0.4.0", "", { "peerDependencies": { "react": ">=18" }, "optionalPeers": ["react"] }, "sha512-H8og+bexs0u7EJzjNOs2/ZF8c//AxaoU3EzL/vt/Cyt4EtmGCyL7VpbWtcBNTRsuZSD0EIltEGB33geICG7xbw=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

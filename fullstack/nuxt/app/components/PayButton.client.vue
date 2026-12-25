@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // ".client" in the file name: Nuxt draws this in the browser only.
 import "@keeway/js/element"; // registers <keeway-button>
+import type { SentAmount } from "@keeway/js";
 
 const props = defineProps<{ productId: string }>();
 const emit = defineEmits<{ say: [text: string] }>();
@@ -17,7 +18,9 @@ async function createSession() {
 }
 
 // The browser saying "paid" is not proof. Ask our own server.
-async function confirm() {
+async function sent(amount: SentAmount) {
+  // Less or more cancels the order, so only "exact" is worth a check.
+  if (amount !== "exact") return say(`You sent ${amount} than the order. All of the money goes back by itself.`);
   try {
     const { status } = await $fetch(`/api/orders/${reference}`);
     say(`Order ${reference} is ${status === "paid" ? "paid. Thank you!" : "not paid yet."}`);
@@ -28,13 +31,10 @@ async function confirm() {
 </script>
 
 <template>
-  <!-- After a failed payment the checkout stays open, so the customer can pay again. -->
   <keeway-button
     :createSession.prop="createSession"
-    @keeway-success="confirm"
-    @keeway-payment-failed="say(`Payment failed (${$event.detail.reason}). The money goes back by itself.`)"
-    @keeway-cancel="say('You closed the checkout. Nothing was paid.')"
-    @keeway-expired="say('The checkout ran out of time. Please try again.')"
+    @keeway-sent="sent($event.detail.amount)"
+    @keeway-failed="say($event.detail.reason === 'cancelled' ? 'You cancelled. Nothing was paid.' : 'Time ran out. Please try again.')"
     @keeway-error="say(`Something went wrong: ${$event.detail.message}`)"
   />
 </template>

@@ -33,6 +33,12 @@ export class SampleShop extends LitElement {
     return checkout.sessionId;
   };
 
+  private sent = (e: KeewayButtonEventMap["keeway-sent"]) => {
+    // Less or more cancels the order, so only "exact" is worth a check.
+    if (e.detail.amount !== "exact") return this.say(`You sent ${e.detail.amount} than the order. All of the money goes back by itself.`);
+    confirmOrder(this.reference).then(this.say, this.failed);
+  };
+
   render() {
     return html`
       <main>
@@ -46,11 +52,9 @@ export class SampleShop extends LitElement {
                 <p>${product.currency} ${product.amount}</p>
                 <keeway-button
                   .createSession=${() => this.createSession(product)}
-                  @keeway-success=${() => confirmOrder(this.reference).then(this.say, this.failed)}
-                  @keeway-payment-failed=${(e: KeewayButtonEventMap["keeway-payment-failed"]) =>
-                    this.say(`Payment failed (${e.detail.reason}). The money goes back by itself.`)}
-                  @keeway-cancel=${() => this.say("You closed the checkout. Nothing was paid.")}
-                  @keeway-expired=${() => this.say("The checkout ran out of time. Please try again.")}
+                  @keeway-sent=${this.sent}
+                  @keeway-failed=${(e: KeewayButtonEventMap["keeway-failed"]) =>
+                    this.say(e.detail.reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.")}
                   @keeway-error=${(e: KeewayButtonEventMap["keeway-error"]) => this.say(`Something went wrong: ${e.detail.message}`)}
                 ></keeway-button>
               </li>

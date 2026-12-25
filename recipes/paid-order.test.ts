@@ -11,14 +11,16 @@ async function checkout() {
 
 test("a paid checkout reads as paid", async () => {
   const { id } = await checkout();
-  await keeway.test.checkout.finish(id, { result: "paid" });
-  assert.equal((await keeway.checkout.sessions.retrieve(id)).status, "paid");
+  await keeway.test.checkout.finish(id, { result: "exact" });
+  const { status, result } = await keeway.checkout.sessions.retrieve(id);
+  assert.deepEqual([status, result], ["paid", "exact"]);
 });
 
-test("too little money does not pay the order", async () => {
+test("too little money cancels the order", async () => {
   const { id } = await checkout();
-  await keeway.test.checkout.finish(id, { result: "underpaid", amount: "10.00" });
-  assert.equal((await keeway.checkout.sessions.retrieve(id)).status, "open");
+  await keeway.test.checkout.finish(id, { result: "less", amount: "10.00" });
+  const { status, result } = await keeway.checkout.sessions.retrieve(id);
+  assert.deepEqual([status, result], ["cancelled", "less"]);
 });
 
 test("the same idempotency key never makes two checkouts", async () => {

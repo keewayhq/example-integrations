@@ -4,7 +4,7 @@ Short scripts for the rest of the API, with `@keeway/js/server`. They only run w
 
 | File | What it shows |
 | --- | --- |
-| [`refund.ts`](refund.ts) | Refund part of an order, then the rest |
+| [`refund.ts`](refund.ts) | Refund a paid order |
 | [`top-up.ts`](top-up.ts) | Top up your balance in naira |
 | [`pay-out.ts`](pay-out.ts) | Pay out to a bank account, and handle one that fails |
 | [`banks.ts`](banks.ts) | List the banks you can pay out to |

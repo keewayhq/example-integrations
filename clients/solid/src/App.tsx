@@ -46,11 +46,12 @@ function PayButton(props: { product: Product; say: (text: string) => void }) {
         reference = checkout.reference;
         return checkout.sessionId;
       },
-      onSuccess: () => confirmOrder(reference).then(props.say, (err: Error) => props.say(err.message)),
-      // The checkout stays open, so the customer can pay again.
-      onPaymentFailed: ({ reason }) => props.say(`Payment failed (${reason}). The money goes back by itself.`),
-      onCancel: () => props.say("You closed the checkout. Nothing was paid."),
-      onExpired: () => props.say("The checkout ran out of time. Please try again."),
+      onSent: ({ amount }) => {
+        // Less or more cancels the order, so only "exact" is worth a check.
+        if (amount !== "exact") return props.say(`You sent ${amount} than the order. All of the money goes back by itself.`);
+        confirmOrder(reference).then(props.say, (err: Error) => props.say(err.message));
+      },
+      onFailed: ({ reason }) => props.say(reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again."),
       onError: (err) => props.say(`Something went wrong: ${err.message}`),
     });
     onCleanup(() => payButton.destroy());

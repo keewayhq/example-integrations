@@ -111,8 +111,8 @@ Things to keep when you copy the code:
 - Amounts are text like `"18500.00"`, never floats.
 - Check the webhook signature on the raw body, before anything parses it.
 - The same event can come twice. Handle it once.
-- Ship after the webhook or your own check with Keeway. The `success` event in the browser is not proof.
-- A payment must match to the cent. If it doesn't, all of the money goes back by itself and the customer can pay again.
+- Ship after the webhook or your own check with Keeway. What the browser hears is not proof.
+- A payment must match to the cent. If the customer sends less or more, the order is cancelled and all of the money goes back by itself. Only `exact` is a paid order.
 - Set `KEEWAY_WEBHOOK_SECRET_OLD` while you change the webhook secret, so you miss nothing.
 
 ## Tests

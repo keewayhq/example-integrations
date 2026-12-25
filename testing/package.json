@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@keeway/js": "^0.3.0",
+    "@keeway/js": "^0.4.0",
     "playwright": "1.66.1"
   }
 }

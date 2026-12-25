@@ -12,15 +12,18 @@
     reference = checkout.reference;
     return checkout.sessionId;
   }
+
+  function sent(e: KeewayButtonEventMap["keeway-sent"]) {
+    // Less or more cancels the order, so only "exact" is worth a check.
+    if (e.detail.amount !== "exact") return say(`You sent ${e.detail.amount} than the order. All of the money goes back by itself.`);
+    confirmOrder(reference).then(say, (err: Error) => say(err.message));
+  }
 </script>
 
-<!-- After a failed payment the checkout stays open, so the customer can pay again. -->
 <keeway-button
   {createSession}
-  onkeeway-success={() => confirmOrder(reference).then(say, (err: Error) => say(err.message))}
-  onkeeway-payment-failed={(e: KeewayButtonEventMap["keeway-payment-failed"]) =>
-    say(`Payment failed (${e.detail.reason}). The money goes back by itself.`)}
-  onkeeway-cancel={() => say("You closed the checkout. Nothing was paid.")}
-  onkeeway-expired={() => say("The checkout ran out of time. Please try again.")}
+  onkeeway-sent={sent}
+  onkeeway-failed={(e: KeewayButtonEventMap["keeway-failed"]) =>
+    say(e.detail.reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.")}
   onkeeway-error={(e: KeewayButtonEventMap["keeway-error"]) => say(`Something went wrong: ${e.detail.message}`)}
 ></keeway-button>

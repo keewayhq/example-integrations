@@ -43,11 +43,12 @@ function PayButton({ product, say }: { product: Product; say: (text: string) => 
         reference.current = checkout.reference;
         return checkout.sessionId;
       }}
-      onkeeway-success={() => confirmOrder(reference.current).then(say, (err: Error) => say(err.message))}
-      // The checkout stays open, so the customer can pay again.
-      onkeeway-payment-failed={(e) => say(`Payment failed (${e.detail.reason}). The money goes back by itself.`)}
-      onkeeway-cancel={() => say("You closed the checkout. Nothing was paid.")}
-      onkeeway-expired={() => say("The checkout ran out of time. Please try again.")}
+      onkeeway-sent={(e) => {
+        // Less or more cancels the order, so only "exact" is worth a check.
+        if (e.detail.amount !== "exact") return say(`You sent ${e.detail.amount} than the order. All of the money goes back by itself.`);
+        confirmOrder(reference.current).then(say, (err: Error) => say(err.message));
+      }}
+      onkeeway-failed={(e) => say(e.detail.reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.")}
       onkeeway-error={(e) => say(`Something went wrong: ${e.detail.message}`)}
     />
   );

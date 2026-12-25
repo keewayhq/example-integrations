@@ -109,6 +109,6 @@ test("other events and unknown orders change nothing", async () => {
 
 test("asks Keeway when the webhook has not come yet", async () => {
   const { reference, sessionId } = (await checkout({ productId: "tote" })).body;
-  await keeway.test.checkout.finish(sessionId, { result: "paid" });
+  await keeway.test.checkout.finish(sessionId, { result: "exact" });
   assert.equal(await status(reference), "paid");
 });

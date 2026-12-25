@@ -2,12 +2,12 @@
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 
-const RESULTS = { paid: "Paid in full", underpaid: "Too little arrives", cancelled: "The customer cancels" };
+const RESULTS = { exact: "The exact amount arrives", less: "Too little arrives", cancelled: "The customer cancels", expired: "Time runs out" };
 
 // The checkout page: pick how it ends, then tell the shop's page.
 const page = (session) => `<!doctype html><html lang="en"><title>Test checkout</title><body>
-<fieldset><legend>How should this end?</legend>${Object.entries(RESULTS)
-  .map(([value, label]) => `<label><input type="radio" name="result" value="${value}"${value === "paid" ? " checked" : ""}>${label}</label>`)
+<fieldset><legend>How should this test end?</legend>${Object.entries(RESULTS)
+  .map(([value, label]) => `<label><input type="radio" name="result" value="${value}"${value === "exact" ? " checked" : ""}>${label}</label>`)
   .join("")}</fieldset><button id="finish">Finish the test</button><button id="close">Close</button>
 <script>
 const q = new URLSearchParams(location.search), session = ${JSON.stringify(session)}, embed = q.get("embed");
@@ -16,9 +16,10 @@ document.querySelector("#close").onclick = () => send("closed");
 document.querySelector("#finish").onclick = async () => {
   const result = document.querySelector(":checked").value;
   await fetch("/mock/finish/" + session.id, { method: "POST", body: JSON.stringify({ result }) });
-  if (result === "paid") embed ? send("paid") : location.assign(session.success_url);
-  if (result === "underpaid") send("payment_failed", { reason: "underpaid" });
+  send("result", { result });
+  if (result === "exact") embed ? send("paid") : location.assign(session.success_url);
   if (result === "cancelled") send("closed");
+  if (result === "expired") send("expired");
 };
 send("ready");
 </script></body></html>`;
@@ -39,8 +40,9 @@ export async function startMock({ secretKey }) {
     const id = pathname.match(/cs_test_\w+/)?.[0];
     const session = sessions.get(id);
     const finish = ({ result }) => {
-      if (result === "paid") Object.assign(session, { status: "paid", paid_at: new Date().toISOString() });
-      if (result === "cancelled" || result === "expired") session.status = result;
+      session.result = result;
+      if (result === "exact") Object.assign(session, { status: "paid", paid_at: new Date().toISOString() });
+      else session.status = result === "expired" ? "expired" : "cancelled";
     };
 
     if (req.method === "OPTIONS") return answer(204, "");
@@ -62,6 +64,7 @@ export async function startMock({ secretKey }) {
         id: `cs_test_${randomBytes(14).toString("hex")}`,
         object: "checkout.session",
         status: "open",
+        result: null,
         livemode: false,
         methods: ["stablecoin"],
         metadata: {},

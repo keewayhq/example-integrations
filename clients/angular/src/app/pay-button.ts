@@ -9,10 +9,8 @@ import { confirmOrder, startCheckout } from "./api";
   template: `
     <keeway-button
       [createSession]="createSession"
-      (keeway-success)="paid()"
-      (keeway-payment-failed)="failed($event)"
-      (keeway-cancel)="say.emit('You closed the checkout. Nothing was paid.')"
-      (keeway-expired)="say.emit('The checkout ran out of time. Please try again.')"
+      (keeway-sent)="sent($event)"
+      (keeway-failed)="failed($event)"
       (keeway-error)="broken($event)"
     ></keeway-button>
   `,
@@ -30,7 +28,10 @@ export class PayButton {
     return checkout.sessionId;
   };
 
-  protected async paid() {
+  protected async sent(event: Event) {
+    const { amount } = (event as KeewayButtonEventMap["keeway-sent"]).detail;
+    // Less or more cancels the order, so only "exact" is worth a check.
+    if (amount !== "exact") return this.say.emit(`You sent ${amount} than the order. All of the money goes back by itself.`);
     try {
       this.say.emit(await confirmOrder(this.reference));
     } catch (err) {
@@ -38,10 +39,9 @@ export class PayButton {
     }
   }
 
-  // The checkout stays open, so the customer can pay again.
   protected failed(event: Event) {
-    const { reason } = (event as KeewayButtonEventMap["keeway-payment-failed"]).detail;
-    this.say.emit(`Payment failed (${reason}). The money goes back by itself.`);
+    const { reason } = (event as KeewayButtonEventMap["keeway-failed"]).detail;
+    this.say.emit(reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.");
   }
 
   protected broken(event: Event) {

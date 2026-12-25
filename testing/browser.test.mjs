@@ -61,13 +61,20 @@ test("pay", async (t) => {
   assert.deepEqual(errors, []);
 });
 
-test("pay too little, then close", { skip: redirect }, async (t) => {
+test("pay too little", { skip: redirect }, async (t) => {
   const { page, buy } = await open(t);
   await buy(1);
   const checkout = await frame(page);
-  await checkout.locator("input[value=underpaid]").check();
+  await checkout.getByRole("radio", { name: /Too little arrives/ }).check();
   await checkout.getByRole("button", { name: "Finish the test" }).click();
-  await page.getByText("Payment failed (underpaid). The money goes back by itself.").waitFor();
-  await checkout.getByRole("button", { name: "Close" }).first().click();
-  await page.getByText("You closed the checkout. Nothing was paid.").waitFor();
+  await page.getByText("You sent less than the order. All of the money goes back by itself.").waitFor();
+});
+
+test("cancel", { skip: redirect }, async (t) => {
+  const { page, buy } = await open(t);
+  await buy(1);
+  const checkout = await frame(page);
+  await checkout.getByRole("radio", { name: /The customer cancels/ }).check();
+  await checkout.getByRole("button", { name: "Finish the test" }).click();
+  await page.getByText("You cancelled. Nothing was paid.").waitFor();
 });
