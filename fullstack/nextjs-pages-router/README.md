@@ -2,7 +2,7 @@
 
 The shop page, the checkout route and the webhook route in one app. Start reading at `lib/shop.ts`, `pages/api` and `components`.
 
-React does not hand a function to a web component on a page that was rendered on the server, so `<keeway-button>` would stay disabled. This sample draws it with `button()` in an effect instead. The webhook route turns the body parser off, because the signature covers the raw body.
+The button is `KeewayButton` from `@keeway/js/react`. Don't write the `<keeway-button>` tag yourself here: React skips functions and events on tags that came from the server, so it would stay disabled. The webhook route turns the body parser off, because the signature covers the raw body.
 
 Orders live in memory. Use your database.
 

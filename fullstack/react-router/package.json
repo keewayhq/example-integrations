@@ -9,7 +9,7 @@
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {
-    "@keeway/js": "^0.2.0",
+    "@keeway/js": "^0.3.0",
     "@react-router/node": "^8.5.5",
     "@react-router/serve": "^8.5.5",
     "isbot": "^5.2.8",

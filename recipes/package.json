@@ -2,13 +2,15 @@
   "name": "keeway-recipes",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "typecheck": "tsc",
     "test": "node --env-file=.env --test paid-order.test.ts"
   },
   "dependencies": {
-    "@keeway/js": "^0.2.0"
+    "@keeway/js": "^0.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

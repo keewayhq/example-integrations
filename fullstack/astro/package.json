@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.2.2",
-    "@keeway/js": "^0.2.0",
+    "@keeway/js": "^0.3.0",
     "astro": "^7.5.3"
   },
   "devDependencies": {

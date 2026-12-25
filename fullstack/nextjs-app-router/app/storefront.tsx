@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { button } from "@keeway/js";
+import { useRef, useState } from "react";
+import { KeewayButton } from "@keeway/js/react";
 
 interface Product {
   id: string;
@@ -42,38 +42,33 @@ export function Storefront({ products }: { products: readonly Product[] }) {
   );
 }
 
-// On a server-rendered page React does not hand functions to <keeway-button>,
-// so draw the button from an effect instead.
 function PayButton({ productId, say }: { productId: string; say: (text: string) => void }) {
-  const host = useRef<HTMLDivElement>(null);
+  const reference = useRef("");
 
-  useEffect(() => {
-    let reference = "";
-    const payButton = button(host.current!, {
+  return (
+    <KeewayButton
       // Runs on click. Send only the product id: the server knows the price.
-      createSession: async () => {
+      createSession={async () => {
         say("");
         const checkout = await api<{ sessionId: string; reference: string }>("/api/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ productId }),
         });
-        reference = checkout.reference;
+        reference.current = checkout.reference;
         return checkout.sessionId;
-      },
+      }}
       // The browser saying "paid" is not proof. Ask our own server.
-      onSuccess: () =>
-        api<{ status: string }>(`/api/orders/${reference}`)
-          .then(({ status }) => say(`Order ${reference} is ${status === "paid" ? "paid. Thank you!" : "not paid yet."}`))
-          .catch((err: Error) => say(err.message)),
+      onSuccess={() =>
+        api<{ status: string }>(`/api/orders/${reference.current}`)
+          .then(({ status }) => say(`Order ${reference.current} is ${status === "paid" ? "paid. Thank you!" : "not paid yet."}`))
+          .catch((err: Error) => say(err.message))
+      }
       // The checkout stays open, so the customer can pay again.
-      onPaymentFailed: ({ reason }) => say(`Payment failed (${reason}). The money goes back by itself.`),
-      onCancel: () => say("You closed the checkout. Nothing was paid."),
-      onExpired: () => say("The checkout ran out of time. Please try again."),
-      onError: (err) => say(`Something went wrong: ${err.message}`),
-    });
-    return () => payButton.destroy();
-  }, [productId, say]);
-
-  return <div ref={host} />;
+      onPaymentFailed={({ reason }) => say(`Payment failed (${reason}). The money goes back by itself.`)}
+      onCancel={() => say("You closed the checkout. Nothing was paid.")}
+      onExpired={() => say("The checkout ran out of time. Please try again.")}
+      onError={(err) => say(`Something went wrong: ${err.message}`)}
+    />
+  );
 }
