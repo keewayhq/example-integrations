@@ -1,0 +1,44 @@
+<script lang="ts">
+  import { button } from "@keeway/js";
+  import type { Attachment } from "svelte/attachments";
+
+  let { productId, say }: { productId: string; say: (text: string) => void } = $props();
+
+  async function api<T>(path: string, options?: RequestInit): Promise<T> {
+    const res = await fetch(path, options);
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error);
+    return body;
+  }
+
+  // Runs in the browser only, so it is safe with server rendering.
+  const payButton: Attachment<HTMLElement> = (host) => {
+    let reference = "";
+    const drawn = button(host, {
+      // Runs on click. Send only the product id: the server knows the price.
+      createSession: async () => {
+        say("");
+        const checkout = await api<{ sessionId: string; reference: string }>("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productId }),
+        });
+        reference = checkout.reference;
+        return checkout.sessionId;
+      },
+      // The browser saying "paid" is not proof. Ask our own server.
+      onSuccess: () =>
+        api<{ status: string }>(`/api/orders/${reference}`)
+          .then(({ status }) => say(`Order ${reference} is ${status === "paid" ? "paid. Thank you!" : "not paid yet."}`))
+          .catch((err: Error) => say(err.message)),
+      // The checkout stays open, so the customer can pay again.
+      onPaymentFailed: ({ reason }) => say(`Payment failed (${reason}). The money goes back by itself.`),
+      onCancel: () => say("You closed the checkout. Nothing was paid."),
+      onExpired: () => say("The checkout ran out of time. Please try again."),
+      onError: (err) => say(`Something went wrong: ${err.message}`),
+    });
+    return () => drawn.destroy();
+  };
+</script>
+
+<div {@attach payButton}></div>
