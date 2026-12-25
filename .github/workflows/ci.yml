@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      samples: ${{ steps.list.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: >-
+          jq -c 'to_entries | map({path: .key, tool: (.value.tool // "node"), setup: (.value.setup // "true"),
+          server: (.value.start != null), browser: (.value.site != null or .value.browser == true)})
+          | "samples=\(tojson)"' -r testing/samples.json >> "$GITHUB_OUTPUT"
+
+  sample:
+    needs: list
+    name: ${{ matrix.sample.path }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(needs.list.outputs.samples) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: matrix.sample.tool == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - if: matrix.sample.tool == 'deno'
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - if: matrix.sample.tool == 'python'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - if: matrix.sample.tool == 'php'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+      - if: matrix.sample.tool == 'ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - if: matrix.sample.tool == 'go'
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - if: matrix.sample.tool == 'java'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: matrix.sample.tool == 'dotnet'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Set up the sample
+        working-directory: ${{ matrix.sample.path }}
+        run: ${{ matrix.sample.setup }}
+      - run: npm ci
+        working-directory: testing
+      - if: matrix.sample.server
+        working-directory: testing
+        env:
+          SAMPLE: ${{ matrix.sample.path }}
+        run: node --test server.test.mjs
+      - if: matrix.sample.browser
+        working-directory: testing
+        env:
+          SAMPLE: ${{ matrix.sample.path }}
+        run: |
+          npm ci --prefix ../servers/node-express
+          npx playwright install --with-deps chromium
+          node --test browser.test.mjs
+
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: expo
+            bundle: npx expo export --platform ios --platform android
+          - app: react-native-cli
+            bundle: >-
+              npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output /tmp/ios.js &&
+              npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/android.js
+    name: mobile/${{ matrix.app }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: ${{ matrix.bundle }}
+
+  recipes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recipes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
