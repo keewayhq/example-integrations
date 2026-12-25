@@ -88,7 +88,7 @@ The samples also work before you do this: the shop asks Keeway about an order th
 
 ## Pay in test mode
 
-With a test key the checkout asks how the payment should end. Pick "Paid in full" to buy, or try one that goes wrong.
+With a test key you go through every step like a customer. The last step asks how the test should end. Pick "The exact amount arrives" to buy, or try one that goes wrong.
 
 ## How every sample works
 
