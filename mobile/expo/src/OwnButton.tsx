@@ -1,0 +1,49 @@
+import { useState } from "react";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { KeewayCheckout } from "@keeway/react-native";
+import { confirmOrder, startCheckout, type Product } from "./api";
+
+/** Your own button. KeewayCheckout is only the sheet: it shows while it has a session id. */
+export function OwnButton({ product, say }: { product: Product; say: (text: string) => void }) {
+  const [checkout, setCheckout] = useState<{ sessionId: string; reference: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function open() {
+    say("");
+    setBusy(true);
+    try {
+      setCheckout(await startCheckout(product.id));
+    } catch (err) {
+      say((err as Error).message);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ busy, disabled: busy }}
+        disabled={busy}
+        onPress={open}
+        style={styles.button}
+      >
+        <Text style={styles.label}>Buy {product.name}</Text>
+      </Pressable>
+      <KeewayCheckout
+        sessionId={checkout?.sessionId ?? null}
+        onClose={() => setCheckout(null)}
+        onSuccess={() => confirmOrder(checkout!.reference).then(say, (err: Error) => say(err.message))}
+        onPaymentFailed={({ reason }) => say(`Payment failed (${reason}). The money goes back by itself.`)}
+        onCancel={() => say("You closed the checkout. Nothing was paid.")}
+        onExpired={() => say("The checkout ran out of time. Please try again.")}
+        onError={(err) => say(`Something went wrong: ${err.message}`)}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#111418" },
+  label: { fontSize: 16, fontWeight: "600", color: "#111418" },
+});
