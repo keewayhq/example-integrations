@@ -1,0 +1,9 @@
+{
+  "name": "keeway-examples-testing",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@keeway/js": "^0.2.0",
+    "playwright": "1.66.1"
+  }
+}
