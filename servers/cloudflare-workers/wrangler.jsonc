@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "keeway-sample-shop",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../../clients/html" },
+  // Swap for D1 or your own database: KV can take a minute to agree everywhere.
+  "kv_namespaces": [{ "binding": "ORDERS" }],
+  "vars": { "APP_URL": "http://localhost:4242" }
+}

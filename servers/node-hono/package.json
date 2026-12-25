@@ -1,0 +1,20 @@
+{
+  "name": "keeway-node-hono",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@keeway/js": "^0.2.0",
+    "hono": "^5.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

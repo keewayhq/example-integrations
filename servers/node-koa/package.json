@@ -1,0 +1,17 @@
+{
+  "name": "keeway-node-koa",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "@keeway/js": "^0.2.0",
+    "@koa/router": "^16.0.0",
+    "koa": "^3.3.1",
+    "koa-static": "^5.0.0"
+  }
+}

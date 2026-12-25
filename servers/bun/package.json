@@ -1,0 +1,14 @@
+{
+  "name": "keeway-bun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun server.ts"
+  },
+  "dependencies": {
+    "@keeway/js": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+    "name": "keeway/laravel-sample",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^13.17"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "app/" }
+    },
+    "config": { "sort-packages": true }
+}
