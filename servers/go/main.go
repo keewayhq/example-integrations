@@ -81,7 +81,7 @@ func (s *shop) checkout(w http.ResponseWriter, r *http.Request) {
 		if p.ID != body.ProductID {
 			continue
 		}
-		reference := "ORD-" + rand.Text()
+		reference := "ORD-" + rand.Text()[:12]
 		session, err := s.keeway.CreateSession(r.Context(), SessionParams{
 			Amount:      p.Amount,
 			Currency:    p.Currency,

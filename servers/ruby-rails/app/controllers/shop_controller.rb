@@ -18,7 +18,7 @@ class ShopController < ApplicationController
     product = PRODUCTS.find { |p| p[:id] == params[:productId] }
     return render(json: { error: "Unknown product" }, status: :not_found) unless product
 
-    reference = "ORD-#{SecureRandom.uuid}"
+    reference = "ORD-#{SecureRandom.hex(6)}"
     app_url = Rails.configuration.x.app_url
     session = Keeway.create_session(
       {

@@ -57,7 +57,7 @@ def checkout(request):
     if product is None:
         return fail(404, "Unknown product")
 
-    reference = f"ORD-{uuid.uuid4()}"
+    reference = f"ORD-{uuid.uuid4().hex[-12:]}"
     session = keeway.create_session(
         {
             "amount": product["amount"],

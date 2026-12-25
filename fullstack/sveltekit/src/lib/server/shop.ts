@@ -30,7 +30,7 @@ export async function createCheckout(productId: unknown) {
   if (!product) return null;
 
   const appUrl = env.APP_URL ?? "http://localhost:4242";
-  const reference = `ORD-${randomUUID()}`;
+  const reference = `ORD-${randomUUID().slice(-12)}`;
   const session = await connect().checkout.sessions.create(
     {
       amount: product.amount,

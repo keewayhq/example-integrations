@@ -49,7 +49,7 @@ app.MapPost("/api/checkout", async (CheckoutRequest body, Keeway keeway) =>
     var product = products.FirstOrDefault(p => p.Id == body.ProductId);
     if (product is null) return Results.Json(new { error = "Unknown product" }, statusCode: 404);
 
-    var reference = $"ORD-{Guid.NewGuid()}";
+    var reference = $"ORD-{Guid.NewGuid().ToString()[24..]}";
     var session = await keeway.CreateSession(
         new SessionParams(product.Amount, product.Currency, reference, product.Name, $"{appUrl}/?order={reference}", appUrl),
         idempotencyKey: reference);

@@ -60,7 +60,7 @@ app.post("/api/checkout", async (c) => {
   const product = products.find((p) => p.id === productId);
   if (!product) return c.json({ error: "Unknown product" }, 404);
 
-  const reference = `ORD-${randomUUID()}`;
+  const reference = `ORD-${randomUUID().slice(-12)}`;
   const session = await keeway.checkout.sessions.create(
     {
       amount: product.amount,

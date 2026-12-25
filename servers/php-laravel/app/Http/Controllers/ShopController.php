@@ -23,7 +23,7 @@ class ShopController
             return response()->json(['error' => 'Unknown product'], 404);
         }
 
-        $reference = 'ORD-'.Str::uuid();
+        $reference = 'ORD-'.bin2hex(random_bytes(6));
         $session = $keeway->createSession([
             'amount' => $product['amount'],
             'currency' => $product['currency'],

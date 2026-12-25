@@ -57,7 +57,7 @@ function checkout(PDO $db, string $appUrl): never
     if ($product === null) {
         answer(404, ['error' => 'Unknown product']);
     }
-    $reference = 'ORD-' . bin2hex(random_bytes(16));
+    $reference = 'ORD-' . bin2hex(random_bytes(6));
     $session = keeway_request('POST', '/v1/checkout/sessions', [
         'amount' => $product['amount'],
         'currency' => $product['currency'],

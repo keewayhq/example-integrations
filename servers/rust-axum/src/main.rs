@@ -85,7 +85,7 @@ async fn checkout(State(shop): State<Arc<Shop>>, Json(body): Json<CheckoutReques
     let Some(product) = PRODUCTS.iter().find(|p| p.id == body.product_id) else {
         return Ok(fail(StatusCode::NOT_FOUND, "Unknown product"));
     };
-    let reference = format!("ORD-{}", uuid::Uuid::new_v4());
+    let reference = format!("ORD-{}", &uuid::Uuid::new_v4().to_string()[24..]);
     let params = SessionParams {
         amount: product.amount,
         currency: product.currency,

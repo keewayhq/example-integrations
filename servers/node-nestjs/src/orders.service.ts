@@ -28,7 +28,7 @@ export class OrdersService {
     const product = products.find((p) => p.id === productId);
     if (!product) throw new NotFoundException({ error: "Unknown product" });
 
-    const reference = `ORD-${randomUUID()}`;
+    const reference = `ORD-${randomUUID().slice(-12)}`;
     const session = await this.keeway.checkout.sessions.create(
       {
         amount: product.amount,

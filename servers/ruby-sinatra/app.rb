@@ -49,7 +49,7 @@ post "/api/checkout" do
   product = PRODUCTS.find { |p| p[:id] == product_id }
   answer 404, { error: "Unknown product" } unless product
 
-  reference = "ORD-#{SecureRandom.uuid}"
+  reference = "ORD-#{SecureRandom.hex(6)}"
   session = Keeway.create_session(
     {
       amount: product[:amount],

@@ -56,7 +56,7 @@ public class ShopController {
         var product = PRODUCTS.stream().filter(p -> p.id().equals(body.productId())).findFirst().orElse(null);
         if (product == null) return fail(404, "Unknown product");
 
-        var reference = "ORD-" + UUID.randomUUID();
+        var reference = "ORD-" + UUID.randomUUID().toString().substring(24);
         var session = keeway.createSession(
                 new Keeway.SessionParams(
                         product.amount(), product.currency(), reference, product.name(), appUrl + "/?order=" + reference, appUrl),

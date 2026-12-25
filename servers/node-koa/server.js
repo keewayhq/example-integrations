@@ -64,7 +64,7 @@ router.post("/api/checkout", async (ctx) => {
     return;
   }
 
-  const reference = `ORD-${randomUUID()}`;
+  const reference = `ORD-${randomUUID().slice(-12)}`;
   const session = await keeway.checkout.sessions.create(
     {
       amount: product.amount,

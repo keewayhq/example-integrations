@@ -57,7 +57,7 @@ async function checkout(req: Request): Promise<Response> {
   const product = products.find((p) => p.id === productId);
   if (!product) return json({ error: "Unknown product" }, 404);
 
-  const reference = `ORD-${crypto.randomUUID()}`;
+  const reference = `ORD-${crypto.randomUUID().slice(-12)}`;
   const session = await keeway.checkout.sessions.create(
     {
       amount: product.amount,
