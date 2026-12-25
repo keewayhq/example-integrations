@@ -37,11 +37,11 @@ function PayButton({ product, say }: { product: Product; say: (text: string) => 
 
   return (
     <keeway-button
-      createSession={async () => {
+      fetchClientSecret={async () => {
         say("");
         const checkout = await startCheckout(product.id);
         reference.current = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       }}
       onkeeway-sent={(e) => {
         // Less or more cancels the order, so only "exact" is worth a check.

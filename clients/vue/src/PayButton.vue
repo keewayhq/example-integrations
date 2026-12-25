@@ -9,11 +9,11 @@ const say = (text: string) => emit("say", text);
 
 let reference = "";
 
-async function createSession() {
+async function fetchClientSecret() {
   say("");
   const checkout = await startCheckout(props.product.id);
   reference = checkout.reference;
-  return checkout.sessionId;
+  return checkout.clientSecret;
 }
 
 function sent(amount: SentAmount) {
@@ -25,7 +25,7 @@ function sent(amount: SentAmount) {
 
 <template>
   <keeway-button
-    :createSession.prop="createSession"
+    :fetchClientSecret.prop="fetchClientSecret"
     @keeway-sent="sent($event.detail.amount)"
     @keeway-failed="say($event.detail.reason === 'cancelled' ? 'You cancelled. Nothing was paid.' : 'Time ran out. Please try again.')"
     @keeway-error="say(`Something went wrong: ${$event.detail.message}`)"

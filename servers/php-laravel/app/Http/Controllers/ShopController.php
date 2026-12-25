@@ -13,7 +13,7 @@ class ShopController
 {
     public function products(): JsonResponse
     {
-        return response()->json(['products' => config('shop.products')]);
+        return response()->json(['publishableKey' => config('services.keeway.publishable_key'), 'products' => config('shop.products')]);
     }
 
     public function checkout(Request $request, Keeway $keeway): JsonResponse
@@ -34,7 +34,7 @@ class ShopController
         ], idempotencyKey: $reference);
         Order::create(['reference' => $reference, 'session_id' => $session['id']]);
 
-        return response()->json(['sessionId' => $session['id'], 'reference' => $reference], 201);
+        return response()->json(['clientSecret' => $session['client_secret'], 'reference' => $reference], 201);
     }
 
     public function order(string $reference, Keeway $keeway): JsonResponse

@@ -5,6 +5,7 @@ const text = { schema: (value: string | undefined) => value };
 
 export const variables = defineEnvVars({
   KEEWAY_SECRET_KEY: text,
+  KEEWAY_PUBLISHABLE_KEY: text,
   KEEWAY_WEBHOOK_SECRET: text,
   KEEWAY_WEBHOOK_SECRET_OLD: text,
   APP_URL: text,

@@ -16,15 +16,15 @@
     let reference = "";
     const drawn = button(host, {
       // Runs on click. Send only the product id: the server knows the price.
-      createSession: async () => {
+      fetchClientSecret: async () => {
         say("");
-        const checkout = await api<{ sessionId: string; reference: string }>("/api/checkout", {
+        const checkout = await api<{ clientSecret: string; reference: string }>("/api/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ productId }),
         });
         reference = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       },
       // The browser saying "paid" is not proof. Ask our own server.
       onSent: ({ amount }) => {

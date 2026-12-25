@@ -11,7 +11,7 @@ class ShopController < ApplicationController
   end
 
   def products
-    render json: { products: PRODUCTS }
+    render json: { publishableKey: ENV.fetch("KEEWAY_PUBLISHABLE_KEY"), products: PRODUCTS }
   end
 
   def checkout
@@ -32,7 +32,7 @@ class ShopController < ApplicationController
       idempotency_key: reference
     )
     Order.create!(reference: reference, session_id: session["id"])
-    render json: { sessionId: session["id"], reference: reference }, status: :created
+    render json: { clientSecret: session["client_secret"], reference: reference }, status: :created
   end
 
   def order

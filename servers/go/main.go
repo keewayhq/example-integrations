@@ -98,7 +98,7 @@ func (s *shop) checkout(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		s.orders[reference] = order{sessionID: session.ID, status: "pending"}
 		s.mu.Unlock()
-		answer(w, http.StatusCreated, map[string]string{"sessionId": session.ID, "reference": reference})
+		answer(w, http.StatusCreated, map[string]string{"clientSecret": session.ClientSecret, "reference": reference})
 		return
 	}
 	fail(w, http.StatusNotFound, "Unknown product")
@@ -163,7 +163,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/products", func(w http.ResponseWriter, r *http.Request) {
-		answer(w, http.StatusOK, map[string]any{"products": products})
+		answer(w, http.StatusOK, map[string]any{"publishableKey": os.Getenv("KEEWAY_PUBLISHABLE_KEY"), "products": products})
 	})
 	mux.HandleFunc("POST /api/checkout", s.checkout)
 	mux.HandleFunc("GET /api/orders/{reference}", s.orderStatus)

@@ -31,6 +31,7 @@ const checkout = async (body) => {
   });
   return { status: res.status, body: await res.json() };
 };
+const idOf = (clientSecret) => clientSecret.split("_secret_")[0];
 const status = async (reference) => (await get(`/api/orders/${reference}`)).body.status;
 const send = async (event, { secret = shop.secrets.now, at, signature } = {}) => {
   // Spaces and accents: a server that parses and re-encodes the body fails here.
@@ -57,7 +58,9 @@ test("the server sets the price, not the browser", async () => {
   for (const product of products) {
     const { status, body } = await checkout({ productId: product.id, amount: "1.00" });
     assert.equal(status, 201);
-    const session = await keeway.checkout.sessions.retrieve(body.sessionId);
+    const session = await keeway.checkout.sessions.retrieve(idOf(body.clientSecret));
+    assert.equal(session.client_secret, body.clientSecret);
+    assert.equal(body.sessionId, undefined);
     assert.equal(session.amount, product.amount);
     assert.equal(session.currency, product.currency);
     assert.equal(session.reference, body.reference);
@@ -66,7 +69,7 @@ test("the server sets the price, not the browser", async () => {
 });
 
 test("lists the products", { skip: process.env.SAMPLE.startsWith("fullstack/") }, async () => {
-  assert.deepEqual((await get("/api/products")).body, { products });
+  assert.deepEqual((await get("/api/products")).body, { publishableKey: shop.publishableKey, products });
 });
 
 test("refuses unknown products and orders", async () => {
@@ -108,7 +111,7 @@ test("other events and unknown orders change nothing", async () => {
 });
 
 test("asks Keeway when the webhook has not come yet", async () => {
-  const { reference, sessionId } = (await checkout({ productId: "tote" })).body;
-  await keeway.test.checkout.finish(sessionId, { result: "exact" });
+  const { reference, clientSecret } = (await checkout({ productId: "tote" })).body;
+  await keeway.test.checkout.finish(idOf(clientSecret), { result: "exact" });
   assert.equal(await status(reference), "paid");
 });

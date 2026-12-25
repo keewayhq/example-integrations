@@ -67,7 +67,7 @@ function checkout(PDO $db, string $appUrl): never
         'cancel_url' => $appUrl,
     ], idempotencyKey: $reference);
     $db->prepare('INSERT INTO orders (reference, session_id) VALUES (?, ?)')->execute([$reference, $session['id']]);
-    answer(201, ['sessionId' => $session['id'], 'reference' => $reference]);
+    answer(201, ['clientSecret' => $session['client_secret'], 'reference' => $reference]);
 }
 
 function order_status(PDO $db, string $reference): never
@@ -94,7 +94,7 @@ try {
     match (true) {
         $_SERVER['REQUEST_METHOD'] === 'POST' && $path === '/webhooks/keeway' => webhook($db),
         $_SERVER['REQUEST_METHOD'] === 'POST' && $path === '/api/checkout' => checkout($db, $appUrl),
-        $path === '/api/products' => answer(200, ['products' => PRODUCTS]),
+        $path === '/api/products' => answer(200, ['publishableKey' => getenv('KEEWAY_PUBLISHABLE_KEY'), 'products' => PRODUCTS]),
         str_starts_with($path, '/api/orders/') => order_status($db, rawurldecode(substr($path, strlen('/api/orders/')))),
         default => null,
     };

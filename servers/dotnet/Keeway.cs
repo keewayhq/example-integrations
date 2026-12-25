@@ -17,7 +17,10 @@ public record SessionParams(
     [property: JsonPropertyName("success_url")] string SuccessUrl,
     [property: JsonPropertyName("cancel_url")] string CancelUrl);
 
-public record Session([property: JsonPropertyName("id")] string Id, [property: JsonPropertyName("status")] string Status);
+public record Session(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("client_secret")] string ClientSecret,
+    [property: JsonPropertyName("status")] string Status);
 
 public class KeewayException(string message) : Exception(message);
 

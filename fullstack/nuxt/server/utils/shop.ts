@@ -42,7 +42,7 @@ export async function createCheckout(productId: unknown) {
     { idempotencyKey: reference },
   );
   orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-  return { sessionId: session.id, reference };
+  return { clientSecret: session.client_secret, reference };
 }
 
 /** Null when we do not know this order. */

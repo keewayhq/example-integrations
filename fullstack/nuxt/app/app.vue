@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { configure } from "@keeway/js/element";
+
 const { data } = await useFetch("/api/products");
 const message = ref("");
+configure({ publishableKey: data.value?.publishableKey });
 </script>
 
 <template>

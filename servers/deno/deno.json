@@ -2,8 +2,9 @@
   "tasks": {
     "start": "deno run --allow-net --allow-env --allow-read --env-file server.ts"
   },
+  "minimumDependencyAge": { "age": "P1D", "exclude": ["npm:@keeway/js"] },
   "imports": {
-    "@keeway/js/server": "npm:@keeway/js@^0.2.0/server",
+    "@keeway/js/server": "npm:@keeway/js@^0.5.0/server",
     "@std/http/file-server": "jsr:@std/http@^1/file-server"
   }
 }

@@ -8,8 +8,8 @@ declare module "preact" {
     interface IntrinsicElements {
       "keeway-button": HTMLAttributes<KeewayButtonElement> &
         Events & {
-          session?: string;
-          createSession?: () => Promise<string>;
+          clientSecret?: string;
+          fetchClientSecret?: () => Promise<string>;
           theme?: "black" | "white" | "outline";
           shape?: "rect" | "pill";
         };

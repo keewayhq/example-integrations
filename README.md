@@ -69,10 +69,10 @@ Every server has the same routes, so any of them works with any page and app bel
 ## Get your keys
 
 1. Sign in at [business.keeway.io](https://business.keeway.io) and open Developers.
-2. Copy your test secret key. It starts with `sk_test_`.
-3. Copy `.env.example` to `.env` in the sample and paste the key there. Git ignores that file.
+2. Copy your two test keys: the secret key (`sk_test_`) and the publishable key (`pk_test_`).
+3. Copy `.env.example` to `.env` in the sample and paste both keys there. Git ignores that file.
 
-Never put a secret key in a web page, an app or git.
+The publishable key is safe in a web page or an app, and the checkout does not open without it. Never put a secret key in a web page, an app or git.
 
 ## Get webhooks on your computer
 
@@ -94,20 +94,21 @@ With a test key you go through every step like a customer. The last step asks ho
 
 1. The page sends only the product id to your server.
 2. Your server looks up the price and creates a checkout. The order reference is also the idempotency key, so a retry never makes two.
-3. The customer pays in the Keeway checkout.
+3. Your server gives the page the `client_secret` of that checkout. The page opens it with your publishable key, and the customer pays.
 4. Keeway sends a signed webhook. Your server checks the signature and marks the order paid.
 5. The page asks your server if the order is paid, and shows that.
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/products` | Lists the products (servers only) |
-| `POST /api/checkout` | Creates the order and the checkout, returns `sessionId` and `reference` |
+| `GET /api/products` | Lists the products, with your publishable key (servers only) |
+| `POST /api/checkout` | Creates the order and the checkout, returns `clientSecret` and `reference` |
 | `GET /api/orders/:reference` | Says if the order is paid |
 | `POST /webhooks/keeway` | Receives events from Keeway |
 
 Things to keep when you copy the code:
 
 - The price comes from your server, never from the browser.
+- Give the client secret only to the customer who pays. Don't log it or put it in an address.
 - Amounts are text like `"18500.00"`, never floats.
 - Check the webhook signature on the raw body, before anything parses it.
 - The same event can come twice. Handle it once.

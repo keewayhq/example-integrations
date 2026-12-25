@@ -10,7 +10,7 @@
     "test": "node --env-file=.env --test paid-order.test.ts"
   },
   "dependencies": {
-    "@keeway/js": "^0.4.0"
+    "@keeway/js": "^0.5.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

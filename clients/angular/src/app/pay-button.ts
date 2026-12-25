@@ -8,7 +8,7 @@ import { confirmOrder, startCheckout } from "./api";
   schemas: [CUSTOM_ELEMENTS_SCHEMA], // lets the template use <keeway-button>
   template: `
     <keeway-button
-      [createSession]="createSession"
+      [fetchClientSecret]="fetchClientSecret"
       (keeway-sent)="sent($event)"
       (keeway-failed)="failed($event)"
       (keeway-error)="broken($event)"
@@ -21,11 +21,11 @@ export class PayButton {
   private reference = "";
 
   // An arrow function, because the button calls it on its own.
-  protected readonly createSession = async () => {
+  protected readonly fetchClientSecret = async () => {
     this.say.emit("");
     const checkout = await startCheckout(this.productId());
     this.reference = checkout.reference;
-    return checkout.sessionId;
+    return checkout.clientSecret;
   };
 
   protected async sent(event: Event) {

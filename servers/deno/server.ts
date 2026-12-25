@@ -70,7 +70,7 @@ async function checkout(req: Request): Promise<Response> {
     { idempotencyKey: reference },
   );
   orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-  return json({ sessionId: session.id, reference }, 201);
+  return json({ clientSecret: session.client_secret, reference }, 201);
 }
 
 async function orderStatus(reference: string): Promise<Response> {
@@ -97,7 +97,7 @@ Deno.serve({
   const { pathname } = new URL(req.url);
   if (req.method === "POST" && pathname === "/webhooks/keeway") return await webhook(req);
   if (req.method === "POST" && pathname === "/api/checkout") return await checkout(req);
-  if (pathname === "/api/products") return json({ products });
+  if (pathname === "/api/products") return json({ publishableKey: Deno.env.get("KEEWAY_PUBLISHABLE_KEY"), products });
   const order = orderRoute.exec(req.url);
   if (order) return await orderStatus(order.pathname.groups.reference!);
   return await serveDir(req, { fsRoot: clientDir, quiet: true });

@@ -26,11 +26,11 @@ export class SampleShop extends LitElement {
   };
   private failed = (err: Error) => this.say(err.message);
 
-  private createSession = async (product: Product) => {
+  private fetchClientSecret = async (product: Product) => {
     this.say("");
     const checkout = await startCheckout(product.id);
     this.reference = checkout.reference;
-    return checkout.sessionId;
+    return checkout.clientSecret;
   };
 
   private sent = (e: KeewayButtonEventMap["keeway-sent"]) => {
@@ -51,7 +51,7 @@ export class SampleShop extends LitElement {
                 <h2>${product.name}</h2>
                 <p>${product.currency} ${product.amount}</p>
                 <keeway-button
-                  .createSession=${() => this.createSession(product)}
+                  .fetchClientSecret=${() => this.fetchClientSecret(product)}
                   @keeway-sent=${this.sent}
                   @keeway-failed=${(e: KeewayButtonEventMap["keeway-failed"]) =>
                     this.say(e.detail.reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.")}

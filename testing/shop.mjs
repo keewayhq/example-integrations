@@ -18,8 +18,9 @@ const freePort = () =>
 
 export async function startShop(path, extra = {}) {
   const secretKey = process.env.KEEWAY_SECRET_KEY || "sk_test_mock";
+  const publishableKey = process.env.KEEWAY_PUBLISHABLE_KEY || "pk_test_mock";
   // Set KEEWAY_API_URL to run against a real Keeway API with your own test key.
-  const mock = process.env.KEEWAY_API_URL ? { url: process.env.KEEWAY_API_URL, close() {} } : await startMock({ secretKey });
+  const mock = process.env.KEEWAY_API_URL ? { url: process.env.KEEWAY_API_URL, close() {} } : await startMock({ secretKey, publishableKey });
   const port = await freePort();
   const url = `http://localhost:${port}`;
   const secrets = { now: "whsec_new_secret_for_tests", old: "whsec_old_secret_for_tests" };
@@ -29,6 +30,7 @@ export async function startShop(path, extra = {}) {
     APP_URL: url,
     KEEWAY_API_URL: mock.url,
     KEEWAY_SECRET_KEY: secretKey,
+    KEEWAY_PUBLISHABLE_KEY: publishableKey,
     KEEWAY_WEBHOOK_SECRET: secrets.now,
     KEEWAY_WEBHOOK_SECRET_OLD: secrets.old,
     ...extra,
@@ -53,5 +55,5 @@ export async function startShop(path, extra = {}) {
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  return { url, api: mock.url, secretKey, secrets, stop, log: () => log };
+  return { url, api: mock.url, secretKey, publishableKey, secrets, stop, log: () => log };
 }

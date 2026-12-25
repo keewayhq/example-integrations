@@ -8,8 +8,8 @@ const say = (text: string) => (message.textContent = text);
 
 async function buy(product: Product) {
   say("");
-  const { sessionId, reference } = await startCheckout(product.id);
-  openCheckout(sessionId, {
+  const { clientSecret, reference } = await startCheckout(product.id);
+  openCheckout(clientSecret, {
     onSent: async ({ amount }) => {
       // Less or more cancels the order, so only "exact" is worth a check.
       if (amount !== "exact") return say(`You sent ${amount} than the order. All of the money goes back by itself.`);

@@ -41,7 +41,7 @@ export class OrdersService {
       { idempotencyKey: reference },
     );
     this.orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-    return { sessionId: session.id, reference };
+    return { clientSecret: session.client_secret, reference };
   }
 
   async status(reference: string) {

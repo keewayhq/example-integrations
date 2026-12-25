@@ -28,7 +28,7 @@ function addProduct(product) {
   let reference;
   Keeway.button(item, {
     // Runs on click. Send only the product id: the server knows the price.
-    createSession: async () => {
+    fetchClientSecret: async () => {
       say("");
       const checkout = await api("/api/checkout", {
         method: "POST",
@@ -36,7 +36,7 @@ function addProduct(product) {
         body: JSON.stringify({ productId: product.id }),
       });
       reference = checkout.reference;
-      return checkout.sessionId;
+      return checkout.clientSecret;
     },
     onSent: ({ amount }) => {
       // Less or more cancels the order, so only "exact" is worth a check.
@@ -49,5 +49,8 @@ function addProduct(product) {
 }
 
 api("/api/products")
-  .then(({ products }) => products.forEach(addProduct))
+  .then(({ publishableKey, products }) => {
+    Keeway.configure({ publishableKey });
+    products.forEach(addProduct);
+  })
   .catch((err) => say(err.message));

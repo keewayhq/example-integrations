@@ -8,11 +8,11 @@ export function PayButton({ productId, say }: { productId: string; say: (text: s
 
   return (
     <KeewayButton
-      createSession={async () => {
+      fetchClientSecret={async () => {
         say("");
         const checkout = await startCheckout(productId);
         reference.current = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       }}
       onSent={({ amount }) => {
         // Less or more cancels the order, so only "exact" is worth a check.

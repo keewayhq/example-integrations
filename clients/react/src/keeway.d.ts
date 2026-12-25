@@ -8,8 +8,8 @@ declare module "react" {
     interface IntrinsicElements {
       "keeway-button": DetailedHTMLProps<HTMLAttributes<KeewayButtonElement>, KeewayButtonElement> &
         Events & {
-          session?: string;
-          createSession?: () => Promise<string>;
+          clientSecret?: string;
+          fetchClientSecret?: () => Promise<string>;
           theme?: "black" | "white" | "outline";
           shape?: "rect" | "pill";
         };

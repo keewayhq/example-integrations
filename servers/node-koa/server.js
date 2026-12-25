@@ -52,7 +52,7 @@ router.post("/webhooks/keeway", async (ctx) => {
 });
 
 router.get("/api/products", (ctx) => {
-  ctx.body = { products };
+  ctx.body = { publishableKey: process.env.KEEWAY_PUBLISHABLE_KEY, products };
 });
 
 router.post("/api/checkout", async (ctx) => {
@@ -78,7 +78,7 @@ router.post("/api/checkout", async (ctx) => {
   );
   orders.set(reference, { reference, sessionId: session.id, status: "pending" });
   ctx.status = 201;
-  ctx.body = { sessionId: session.id, reference };
+  ctx.body = { clientSecret: session.client_secret, reference };
 });
 
 router.get("/api/orders/:reference", async (ctx) => {

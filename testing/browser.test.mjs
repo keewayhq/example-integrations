@@ -28,6 +28,7 @@ async function open(t) {
   page.on("pageerror", (e) => errors.push(e.message));
   const toApi = async (route) => {
     const { pathname, search } = new URL(route.request().url());
+    assert.ok(!search.includes("_secret_"), "a client secret must not be in an address");
     const response = await route.fetch({ url: shop.api + pathname + search });
     await route.fulfill({ response });
   };

@@ -40,6 +40,7 @@ struct Order {
 
 struct Shop {
     keeway: Keeway,
+    publishable_key: String,
     app_url: String,
     webhook_secrets: Vec<String>,
     orders: Mutex<HashMap<String, Order>>, // use your database here
@@ -81,6 +82,10 @@ struct CheckoutRequest {
     product_id: String,
 }
 
+async fn products(State(shop): State<Arc<Shop>>) -> Json<Value> {
+    Json(json!({ "publishableKey": shop.publishable_key, "products": PRODUCTS }))
+}
+
 async fn checkout(State(shop): State<Arc<Shop>>, Json(body): Json<CheckoutRequest>) -> Result<Response, KeewayFailed> {
     let Some(product) = PRODUCTS.iter().find(|p| p.id == body.product_id) else {
         return Ok(fail(StatusCode::NOT_FOUND, "Unknown product"));
@@ -95,9 +100,9 @@ async fn checkout(State(shop): State<Arc<Shop>>, Json(body): Json<CheckoutReques
         cancel_url: &shop.app_url,
     };
     let session = shop.keeway.create_session(&params, &reference).await?;
-    let order = Order { session_id: session.id.clone(), paid: false };
+    let order = Order { session_id: session.id, paid: false };
     shop.orders.lock().unwrap().insert(reference.clone(), order);
-    Ok((StatusCode::CREATED, Json(json!({ "sessionId": session.id, "reference": reference }))).into_response())
+    Ok((StatusCode::CREATED, Json(json!({ "clientSecret": session.client_secret, "reference": reference }))).into_response())
 }
 
 async fn order_status(State(shop): State<Arc<Shop>>, Path(reference): Path<String>) -> Result<Response, KeewayFailed> {
@@ -141,13 +146,14 @@ async fn main() -> std::io::Result<()> {
             env::var("KEEWAY_SECRET_KEY").expect("set KEEWAY_SECRET_KEY"),
             setting("KEEWAY_API_URL", "https://api.keeway.io"),
         ),
+        publishable_key: env::var("KEEWAY_PUBLISHABLE_KEY").expect("set KEEWAY_PUBLISHABLE_KEY"),
         app_url: app_url.clone(),
         webhook_secrets: vec![setting("KEEWAY_WEBHOOK_SECRET", ""), setting("KEEWAY_WEBHOOK_SECRET_OLD", "")],
         orders: Mutex::default(),
     });
 
     let app = Router::new()
-        .route("/api/products", get(|| async { Json(json!({ "products": PRODUCTS })) }))
+        .route("/api/products", get(products))
         .route("/api/checkout", post(checkout))
         .route("/api/orders/{reference}", get(order_status))
         .route("/webhooks/keeway", post(webhook))

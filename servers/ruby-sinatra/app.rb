@@ -42,7 +42,7 @@ end
 
 get("/") { send_file File.join(settings.public_folder, "index.html") }
 
-get("/api/products") { answer 200, { products: PRODUCTS } }
+get("/api/products") { answer 200, { publishableKey: ENV.fetch("KEEWAY_PUBLISHABLE_KEY"), products: PRODUCTS } }
 
 post "/api/checkout" do
   product_id = JSON.parse(request.body.read)["productId"]
@@ -62,7 +62,7 @@ post "/api/checkout" do
     idempotency_key: reference
   )
   ORDERS[reference] = { reference: reference, session_id: session["id"], status: "pending" }
-  answer 201, { sessionId: session["id"], reference: reference }
+  answer 201, { clientSecret: session["client_secret"], reference: reference }
 end
 
 get "/api/orders/:reference" do

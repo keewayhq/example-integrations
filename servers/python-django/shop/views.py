@@ -1,6 +1,7 @@
 import functools
 import json
 import logging
+import os
 import uuid
 
 from django.conf import settings
@@ -45,7 +46,7 @@ def mark_paid(reference):
 
 @require_GET
 def products(request):
-    return JsonResponse({"products": PRODUCTS})
+    return JsonResponse({"publishableKey": os.environ["KEEWAY_PUBLISHABLE_KEY"], "products": PRODUCTS})
 
 
 @csrf_exempt  # the page is static here. With Django templates, keep the CSRF check.
@@ -70,7 +71,7 @@ def checkout(request):
         idempotency_key=reference,
     )
     Order.objects.create(reference=reference, session_id=session["id"])
-    return JsonResponse({"sessionId": session["id"], "reference": reference}, status=201)
+    return JsonResponse({"clientSecret": session["client_secret"], "reference": reference}, status=201)
 
 
 @require_GET

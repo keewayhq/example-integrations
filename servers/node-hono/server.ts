@@ -53,7 +53,7 @@ app.post("/webhooks/keeway", async (c) => {
   return c.json({ received: true });
 });
 
-app.get("/api/products", (c) => c.json({ products }));
+app.get("/api/products", (c) => c.json({ publishableKey: process.env.KEEWAY_PUBLISHABLE_KEY, products }));
 
 app.post("/api/checkout", async (c) => {
   const { productId } = await c.req.json<{ productId?: string }>();
@@ -73,7 +73,7 @@ app.post("/api/checkout", async (c) => {
     { idempotencyKey: reference },
   );
   orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-  return c.json({ sessionId: session.id, reference }, 201);
+  return c.json({ clientSecret: session.client_secret, reference }, 201);
 });
 
 app.get("/api/orders/:reference", async (c) => {

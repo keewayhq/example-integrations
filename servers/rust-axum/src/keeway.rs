@@ -26,6 +26,7 @@ pub struct SessionParams<'a> {
 #[derive(Deserialize)]
 pub struct Session {
     pub id: String,
+    pub client_secret: String,
     pub status: String,
 }
 

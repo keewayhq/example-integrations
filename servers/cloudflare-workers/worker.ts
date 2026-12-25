@@ -4,6 +4,7 @@ interface Env {
   ORDERS: KVNamespace;
   APP_URL: string;
   KEEWAY_SECRET_KEY: string;
+  KEEWAY_PUBLISHABLE_KEY: string;
   KEEWAY_WEBHOOK_SECRET: string;
   KEEWAY_WEBHOOK_SECRET_OLD?: string;
   KEEWAY_API_URL?: string; // leave unset, for our tests only
@@ -70,7 +71,7 @@ async function checkout(req: Request, env: Env): Promise<Response> {
   );
   const order: Order = { reference, sessionId: session.id, status: "pending" };
   await env.ORDERS.put(reference, JSON.stringify(order));
-  return json({ sessionId: session.id, reference }, 201);
+  return json({ clientSecret: session.client_secret, reference }, 201);
 }
 
 async function orderStatus(reference: string, env: Env): Promise<Response> {
@@ -91,7 +92,7 @@ export default {
     try {
       if (req.method === "POST" && pathname === "/webhooks/keeway") return await webhook(req, env);
       if (req.method === "POST" && pathname === "/api/checkout") return await checkout(req, env);
-      if (pathname === "/api/products") return json({ products });
+      if (pathname === "/api/products") return json({ publishableKey: env.KEEWAY_PUBLISHABLE_KEY, products });
       if (pathname.startsWith("/api/orders/")) return await orderStatus(pathname.slice("/api/orders/".length), env);
     } catch (err) {
       console.error(err);

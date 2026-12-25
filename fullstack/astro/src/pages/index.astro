@@ -14,7 +14,7 @@ import { products } from "../lib/shop";
     <main>
       <h1>Sample shop</h1>
       <p class="muted">Test mode. No real money moves.</p>
-      <ul class="products">
+      <ul class="products" data-publishable-key={process.env.KEEWAY_PUBLISHABLE_KEY}>
         {
           products.map((product) => (
             <li class="product">
@@ -31,7 +31,7 @@ import { products } from "../lib/shop";
     </main>
 
     <script>
-      import { button } from "@keeway/js";
+      import { button, configure } from "@keeway/js";
 
       const message = document.querySelector("#message")!;
       const say = (text: string) => (message.textContent = text);
@@ -43,19 +43,21 @@ import { products } from "../lib/shop";
         return body;
       }
 
+      configure({ publishableKey: document.querySelector<HTMLElement>(".products")!.dataset.publishableKey });
+
       for (const host of document.querySelectorAll<HTMLElement>("[data-pay-for]")) {
         let reference = "";
         button(host, {
           // Runs on click. Send only the product id: the server knows the price.
-          createSession: async () => {
+          fetchClientSecret: async () => {
             say("");
-            const checkout = await api<{ sessionId: string; reference: string }>("/api/checkout", {
+            const checkout = await api<{ clientSecret: string; reference: string }>("/api/checkout", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ productId: host.dataset.payFor }),
             });
             reference = checkout.reference;
-            return checkout.sessionId;
+            return checkout.clientSecret;
           },
           // The browser saying "paid" is not proof. Ask our own server.
           onSent: ({ amount }) => {

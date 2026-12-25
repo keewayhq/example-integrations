@@ -54,7 +54,7 @@ Bun.serve({
       },
     },
 
-    "/api/products": () => json({ products }),
+    "/api/products": () => json({ publishableKey: process.env.KEEWAY_PUBLISHABLE_KEY, products }),
 
     "/api/checkout": {
       POST: async (req) => {
@@ -75,7 +75,7 @@ Bun.serve({
           { idempotencyKey: reference },
         );
         orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-        return json({ sessionId: session.id, reference }, 201);
+        return json({ clientSecret: session.client_secret, reference }, 201);
       },
     },
 

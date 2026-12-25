@@ -39,16 +39,22 @@ public class ShopController {
     private final Keeway keeway;
     private final JsonMapper json;
     private final String appUrl;
+    private final String publishableKey;
 
-    ShopController(Keeway keeway, JsonMapper json, @Value("${app.url}") String appUrl) {
+    ShopController(
+            Keeway keeway,
+            JsonMapper json,
+            @Value("${app.url}") String appUrl,
+            @Value("${keeway.publishable-key}") String publishableKey) {
         this.keeway = keeway;
         this.json = json;
         this.appUrl = appUrl;
+        this.publishableKey = publishableKey;
     }
 
     @GetMapping("/api/products")
     Map<String, ?> products() {
-        return Map.of("products", PRODUCTS);
+        return Map.of("publishableKey", publishableKey, "products", PRODUCTS);
     }
 
     @PostMapping("/api/checkout")
@@ -62,7 +68,7 @@ public class ShopController {
                         product.amount(), product.currency(), reference, product.name(), appUrl + "/?order=" + reference, appUrl),
                 reference);
         orders.put(reference, new Order(session.id(), false));
-        return ResponseEntity.status(201).body(Map.of("sessionId", session.id(), "reference", reference));
+        return ResponseEntity.status(201).body(Map.of("clientSecret", session.clientSecret(), "reference", reference));
     }
 
     @GetMapping("/api/orders/{reference}")

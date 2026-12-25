@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { KeewayButton } from "@keeway/js/react";
+import { useEffect, useRef, useState } from "react";
+import { configure, KeewayButton } from "@keeway/js/react";
 
 interface Product {
   id: string;
@@ -17,8 +17,12 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
   return body;
 }
 
-export function Storefront({ products }: { products: readonly Product[] }) {
+export function Storefront({ publishableKey, products }: { publishableKey: string; products: readonly Product[] }) {
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    configure({ publishableKey });
+  }, [publishableKey]);
 
   return (
     <main>
@@ -48,15 +52,15 @@ function PayButton({ productId, say }: { productId: string; say: (text: string) 
   return (
     <KeewayButton
       // Runs on click. Send only the product id: the server knows the price.
-      createSession={async () => {
+      fetchClientSecret={async () => {
         say("");
-        const checkout = await api<{ sessionId: string; reference: string }>("/api/checkout", {
+        const checkout = await api<{ clientSecret: string; reference: string }>("/api/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ productId }),
         });
         reference.current = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       }}
       // The browser saying "paid" is not proof. Ask our own server.
       onSent={({ amount }) => {

@@ -40,11 +40,11 @@ function PayButton(props: { product: Product; say: (text: string) => void }) {
 
   onMount(() => {
     const payButton = button(host, {
-      createSession: async () => {
+      fetchClientSecret: async () => {
         props.say("");
         const checkout = await startCheckout(props.product.id);
         reference = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       },
       onSent: ({ amount }) => {
         // Less or more cancels the order, so only "exact" is worth a check.

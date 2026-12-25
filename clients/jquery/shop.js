@@ -3,7 +3,10 @@ $(function () {
   const failed = (xhr) => say(xhr.responseJSON?.error ?? "Something went wrong. Please try again.");
 
   $.getJSON("/api/products")
-    .done(({ products }) => products.forEach(addProduct))
+    .done(({ publishableKey, products }) => {
+      Keeway.configure({ publishableKey });
+      products.forEach(addProduct);
+    })
     .fail(failed);
 
   function addProduct(product) {
@@ -14,7 +17,7 @@ $(function () {
 
     Keeway.button($item[0], {
       // Runs on click. Send only the product id: the server knows the price.
-      createSession: async () => {
+      fetchClientSecret: async () => {
         say("");
         const checkout = await $.ajax("/api/checkout", {
           method: "POST",
@@ -22,7 +25,7 @@ $(function () {
           data: JSON.stringify({ productId: product.id }),
         });
         reference = checkout.reference;
-        return checkout.sessionId;
+        return checkout.clientSecret;
       },
       // The browser saying "paid" is not proof. Ask our own server.
       onSent: ({ amount }) => {

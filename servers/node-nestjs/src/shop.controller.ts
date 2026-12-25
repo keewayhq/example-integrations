@@ -7,7 +7,7 @@ export class ShopController {
 
   @Get("products")
   products() {
-    return { products };
+    return { publishableKey: process.env.KEEWAY_PUBLISHABLE_KEY, products };
   }
 
   @Post("checkout")

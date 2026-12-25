@@ -6,11 +6,11 @@
   let { product, say }: { product: Product; say: (text: string) => void } = $props();
   let reference = "";
 
-  async function createSession() {
+  async function fetchClientSecret() {
     say("");
     const checkout = await startCheckout(product.id);
     reference = checkout.reference;
-    return checkout.sessionId;
+    return checkout.clientSecret;
   }
 
   function sent(e: KeewayButtonEventMap["keeway-sent"]) {
@@ -21,7 +21,7 @@
 </script>
 
 <keeway-button
-  {createSession}
+  {fetchClientSecret}
   onkeeway-sent={sent}
   onkeeway-failed={(e: KeewayButtonEventMap["keeway-failed"]) =>
     say(e.detail.reason === "cancelled" ? "You cancelled. Nothing was paid." : "Time ran out. Please try again.")}

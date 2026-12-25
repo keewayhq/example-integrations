@@ -1,9 +1,15 @@
 <script lang="ts">
+  import { configure } from "@keeway/js";
+  import { onMount } from "svelte";
   import "./style.css";
   import PayButton from "./PayButton.svelte";
 
   let { data } = $props();
   let message = $state("");
+
+  onMount(() => {
+    configure({ publishableKey: data.publishableKey });
+  });
 </script>
 
 <svelte:head>

@@ -42,7 +42,7 @@ def mark_paid(order):
 
 @app.get("/api/products")
 async def products():
-    return {"products": PRODUCTS}
+    return {"publishableKey": os.environ["KEEWAY_PUBLISHABLE_KEY"], "products": PRODUCTS}
 
 
 @app.post("/api/checkout", status_code=201)
@@ -64,7 +64,7 @@ async def checkout(body: CheckoutRequest):
         idempotency_key=reference,
     )
     orders[reference] = {"reference": reference, "session_id": session["id"], "status": "pending"}
-    return {"sessionId": session["id"], "reference": reference}
+    return {"clientSecret": session["client_secret"], "reference": reference}
 
 
 @app.get("/api/orders/{reference}")

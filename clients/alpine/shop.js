@@ -12,7 +12,9 @@ document.addEventListener("alpine:init", () => {
 
     async init() {
       try {
-        this.products = (await api("/api/products")).products;
+        const { publishableKey, products } = await api("/api/products");
+        Keeway.configure({ publishableKey });
+        this.products = products;
       } catch (err) {
         this.message = err.message;
       }
@@ -22,7 +24,7 @@ document.addEventListener("alpine:init", () => {
       let reference;
       Keeway.button(el, {
         // Runs on click. Send only the product id: the server knows the price.
-        createSession: async () => {
+        fetchClientSecret: async () => {
           this.message = "";
           const checkout = await api("/api/checkout", {
             method: "POST",
@@ -30,7 +32,7 @@ document.addEventListener("alpine:init", () => {
             body: JSON.stringify({ productId: product.id }),
           });
           reference = checkout.reference;
-          return checkout.sessionId;
+          return checkout.clientSecret;
         },
         onSent: ({ amount }) => {
           // Less or more cancels the order, so only "exact" is worth a check.

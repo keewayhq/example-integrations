@@ -18,13 +18,13 @@ function addProduct(product) {
 
   const button = document.createElement("keeway-button");
   button.setAttribute("mode", "redirect"); // the whole page goes to pay.keeway.io
-  button.createSession = async () => {
+  button.fetchClientSecret = async () => {
     const checkout = await api("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ productId: product.id }),
     });
-    return checkout.sessionId;
+    return checkout.clientSecret;
   };
   button.addEventListener("keeway-error", (e) => say(`Something went wrong: ${e.detail.message}`));
 
@@ -40,7 +40,8 @@ async function start() {
     const order = await api(`/api/orders/${encodeURIComponent(reference)}`);
     say(order.status === "paid" ? `Order ${reference} is paid. Thank you!` : `Order ${reference} is not paid yet.`);
   }
-  const { products } = await api("/api/products");
+  const { publishableKey, products } = await api("/api/products");
+  Keeway.configure({ publishableKey });
   products.forEach(addProduct);
 }
 

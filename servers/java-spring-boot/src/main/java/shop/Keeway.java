@@ -28,7 +28,7 @@ public class Keeway {
             @JsonProperty("success_url") String successUrl,
             @JsonProperty("cancel_url") String cancelUrl) {}
 
-    public record Session(String id, String status) {}
+    public record Session(String id, @JsonProperty("client_secret") String clientSecret, String status) {}
 
     private final RestClient http;
     private final List<String> webhookSecrets;

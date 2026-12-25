@@ -35,7 +35,7 @@ def index():
 
 @app.get("/api/products")
 def products():
-    return jsonify(products=PRODUCTS)
+    return jsonify(publishableKey=os.environ["KEEWAY_PUBLISHABLE_KEY"], products=PRODUCTS)
 
 
 @app.post("/api/checkout")
@@ -58,7 +58,7 @@ def checkout():
         idempotency_key=reference,
     )
     orders[reference] = {"reference": reference, "session_id": session["id"], "status": "pending"}
-    return jsonify(sessionId=session["id"], reference=reference), 201
+    return jsonify(clientSecret=session["client_secret"], reference=reference), 201
 
 
 @app.get("/api/orders/<reference>")

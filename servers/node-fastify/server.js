@@ -52,7 +52,7 @@ app.register(async (hooks) => {
   });
 });
 
-app.get("/api/products", async () => ({ products }));
+app.get("/api/products", async () => ({ publishableKey: process.env.KEEWAY_PUBLISHABLE_KEY, products }));
 
 app.post("/api/checkout", async (req, reply) => {
   const product = products.find((p) => p.id === req.body?.productId);
@@ -71,7 +71,7 @@ app.post("/api/checkout", async (req, reply) => {
     { idempotencyKey: reference },
   );
   orders.set(reference, { reference, sessionId: session.id, status: "pending" });
-  return reply.code(201).send({ sessionId: session.id, reference });
+  return reply.code(201).send({ clientSecret: session.client_secret, reference });
 });
 
 app.get("/api/orders/:reference", async (req, reply) => {

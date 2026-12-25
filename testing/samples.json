@@ -8,7 +8,7 @@
   "servers/deno": { "tool": "deno", "setup": "deno install --frozen && deno check server.ts", "start": "deno task start" },
   "servers/cloudflare-workers": {
     "setup": "npm ci && npm run typecheck",
-    "start": "npx wrangler dev --port $PORT --var APP_URL:$APP_URL --var KEEWAY_API_URL:$KEEWAY_API_URL --var KEEWAY_SECRET_KEY:$KEEWAY_SECRET_KEY --var KEEWAY_WEBHOOK_SECRET:$KEEWAY_WEBHOOK_SECRET --var KEEWAY_WEBHOOK_SECRET_OLD:$KEEWAY_WEBHOOK_SECRET_OLD"
+    "start": "npx wrangler dev --port $PORT --var APP_URL:$APP_URL --var KEEWAY_API_URL:$KEEWAY_API_URL --var KEEWAY_SECRET_KEY:$KEEWAY_SECRET_KEY --var KEEWAY_PUBLISHABLE_KEY:$KEEWAY_PUBLISHABLE_KEY --var KEEWAY_WEBHOOK_SECRET:$KEEWAY_WEBHOOK_SECRET --var KEEWAY_WEBHOOK_SECRET_OLD:$KEEWAY_WEBHOOK_SECRET_OLD"
   },
   "servers/python-flask": { "tool": "python", "setup": "python3 -m venv .venv && .venv/bin/pip install -qr requirements.txt", "start": ".venv/bin/python app.py" },
   "servers/python-fastapi": { "tool": "python", "setup": "python3 -m venv .venv && .venv/bin/pip install -qr requirements.txt", "start": ".venv/bin/uvicorn app:app --port $PORT" },

@@ -42,7 +42,7 @@ app.Use(async (context, next) =>
     }
 });
 
-app.MapGet("/api/products", () => new { products });
+app.MapGet("/api/products", () => new { publishableKey = app.Configuration["KEEWAY_PUBLISHABLE_KEY"], products });
 
 app.MapPost("/api/checkout", async (CheckoutRequest body, Keeway keeway) =>
 {
@@ -54,7 +54,7 @@ app.MapPost("/api/checkout", async (CheckoutRequest body, Keeway keeway) =>
         new SessionParams(product.Amount, product.Currency, reference, product.Name, $"{appUrl}/?order={reference}", appUrl),
         idempotencyKey: reference);
     orders[reference] = new Order(session.Id, "pending");
-    return Results.Json(new { sessionId = session.Id, reference }, statusCode: 201);
+    return Results.Json(new { clientSecret = session.ClientSecret, reference }, statusCode: 201);
 });
 
 app.MapGet("/api/orders/{reference}", async (string reference, Keeway keeway) =>

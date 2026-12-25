@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { KeewayCheckout } from "@keeway/react-native";
 import { confirmOrder, startCheckout, type Product } from "./api";
 
-/** Your own button. KeewayCheckout is only the sheet: it shows while it has a session id. */
+/** Your own button. KeewayCheckout is only the sheet: it shows while it has a client secret. */
 export function OwnButton({ product, say }: { product: Product; say: (text: string) => void }) {
-  const [checkout, setCheckout] = useState<{ sessionId: string; reference: string } | null>(null);
+  const [checkout, setCheckout] = useState<{ clientSecret: string; reference: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function open() {
@@ -31,7 +31,7 @@ export function OwnButton({ product, say }: { product: Product; say: (text: stri
         <Text style={styles.label}>Buy {product.name}</Text>
       </Pressable>
       <KeewayCheckout
-        sessionId={checkout?.sessionId ?? null}
+        clientSecret={checkout?.clientSecret ?? null}
         onClose={() => setCheckout(null)}
         onSent={({ amount }) => {
           // Less or more cancels the order, so only "exact" is worth a check.

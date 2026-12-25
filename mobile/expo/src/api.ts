@@ -1,3 +1,5 @@
+import { configureKeeway } from "@keeway/react-native";
+
 // Your own server, never Keeway: the secret key must not be in an app.
 // Any server from ../../servers works.
 const SHOP_URL = process.env.EXPO_PUBLIC_SHOP_URL ?? "http://localhost:4242";
@@ -17,12 +19,14 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export async function getProducts(): Promise<Product[]> {
-  return (await request<{ products: Product[] }>("/api/products")).products;
+  const { publishableKey, products } = await request<{ publishableKey: string; products: Product[] }>("/api/products");
+  configureKeeway({ publishableKey });
+  return products;
 }
 
 /** Send only the product id: the server knows the price. */
 export function startCheckout(productId: string) {
-  return request<{ sessionId: string; reference: string }>("/api/checkout", {
+  return request<{ clientSecret: string; reference: string }>("/api/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ productId }),

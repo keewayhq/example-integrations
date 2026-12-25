@@ -10,11 +10,11 @@ const say = (text: string) => emit("say", text);
 let reference = "";
 
 // Runs on click. Send only the product id: the server knows the price.
-async function createSession() {
+async function fetchClientSecret() {
   say("");
   const checkout = await $fetch("/api/checkout", { method: "POST", body: { productId: props.productId } });
   reference = checkout.reference;
-  return checkout.sessionId;
+  return checkout.clientSecret;
 }
 
 // The browser saying "paid" is not proof. Ask our own server.
@@ -32,7 +32,7 @@ async function sent(amount: SentAmount) {
 
 <template>
   <keeway-button
-    :createSession.prop="createSession"
+    :fetchClientSecret.prop="fetchClientSecret"
     @keeway-sent="sent($event.detail.amount)"
     @keeway-failed="say($event.detail.reason === 'cancelled' ? 'You cancelled. Nothing was paid.' : 'Time ran out. Please try again.')"
     @keeway-error="say(`Something went wrong: ${$event.detail.message}`)"
