@@ -26,7 +26,7 @@ export function OwnButton({ product, say }: { product: Product; say: (text: stri
         accessibilityState={{ busy, disabled: busy }}
         disabled={busy}
         onPress={open}
-        style={styles.button}
+        style={[styles.button, busy && styles.busy]}
       >
         <Text style={styles.label}>Buy {product.name}</Text>
       </Pressable>
@@ -47,5 +47,6 @@ export function OwnButton({ product, say }: { product: Product; say: (text: stri
 
 const styles = StyleSheet.create({
   button: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#111418" },
+  busy: { opacity: 0.5 },
   label: { fontSize: 16, fontWeight: "600", color: "#111418" },
 });
