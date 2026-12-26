@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@keeway/react-native": "^0.4.0",
+    "@keeway/react-native": "^0.5.0",
     "react": "19.3.0",
     "react-native": "0.89.1",
     "react-native-safe-area-context": "^5.5.2",
