@@ -12,7 +12,7 @@
     "jsr:@std/net@^1.0.7": "1.0.7",
     "jsr:@std/path@^1.1.6": "1.1.6",
     "jsr:@std/streams@^1.2.0": "1.2.0",
-    "npm:@keeway/js@0.5": "0.5.0"
+    "npm:@keeway/js@0.5": "0.5.1"
   },
   "jsr": {
     "@std/cli@1.0.32": {
@@ -64,8 +64,8 @@
     }
   },
   "npm": {
-    "@keeway/js@0.5.0": {
-      "integrity": "sha512-ACrlAoFN6nCTrwudwPjC4CALFFFzUYwnxhwsU4uF1DUndQSGq25dY3+1hXt49WY1rWGVYXWtmpcJ1+g2vrK+bQ=="
+    "@keeway/js@0.5.1": {
+      "integrity": "sha512-o5cUoJ+JTm+KXYIlbkGCVtFBEEI3GFL1VqXQozzH3NgwOL3tLlplCpwRg+wgvblNXz4y21BLuxrJ3xTQN4TmPA=="
     }
   },
   "workspace": {
